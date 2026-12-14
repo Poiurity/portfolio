@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I photograph stairwells for the same reason I read stack traces · Yeonguk Lee</title>
+<meta name="description" content="When I travel I photograph doorways, stairwells, the underside of a bridge, not the view. I care how a thing holds up, not how it looks. I read code the same way, and I've come to think it's one instinct, not two.">
+<link rel="canonical" href="https://poiurity.com/notes/stairwells-stack-traces/">
+<script>
+document.documentElement.classList.add('js');
+try {
+  var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang');
+  if (l === 'ko' || l === 'en') { document.documentElement.dataset.lang = l; document.documentElement.lang = l; }
+} catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<link href="/styles.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <div class="topnav-inner">
+    <a href="/" class="brand">Yeonguk Lee</a>
+    <nav class="nav-links" aria-label="Back">
+      <a href="/#writing">&larr; <span lang="en">Writing</span><span lang="ko">글 목록</span></a>
+    </nav>
+    <div class="topnav-right">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-setlang="en" aria-pressed="true">EN</button>
+        <button type="button" data-setlang="ko" aria-pressed="false">KO</button>
+      </div>
+      <a href="mailto:iamlyg9667@gmail.com" class="btn btn-primary btn-sm">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span lang="en">Email</span><span lang="ko">메일</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="report">
+
+  <header class="report-head reveal">
+    <div class="kicker"><span lang="en">Personal note · 2026-07-18</span><span lang="ko">개인 노트 · 2026-07-18</span></div>
+    <h1>
+      <span lang="en">I photograph stairwells<br>for the same reason I read stack traces.</span>
+      <span lang="ko">계단을 찍는 이유가,<br>스택 트레이스를 읽는 이유와 같아요.</span>
+    </h1>
+    <p class="lede" lang="en">
+      When I travel I take photos, but almost never of the view. I shoot doorways, stairwells, the underside of
+      a bridge, the parts that show how the thing is actually held together. I care less about how a place looks
+      than about <strong>how it stands up</strong>. I read code the same way, and I've come to think it's one
+      instinct, not two.
+    </p>
+    <p class="lede" lang="ko">
+      여행을 가면 사진을 찍는데, 정작 풍경은 거의 안 찍어요. 남의 집 대문, 계단, 다리 밑, 그러니까 그게
+      실제로 어떻게 지탱되는지 보이는 부분들을 찍어요. 장소가 어떻게 보이는지보다 <strong>어떻게 서 있는지</strong>가
+      더 궁금하거든요. 코드도 똑같이 봐요. 그리고 이젠 이게 두 가지 습관이 아니라 하나라고 생각해요.
+    </p>
+  </header>
+
+  <section>
+    <div class="sec-head"><span class="idx">01</span><h2><span lang="en">What I actually photograph</span><span lang="ko">제가 실제로 찍는 것</span></h2></div>
+    <p lang="en">
+      Point me at a famous view and I'll take one polite photo and drift off to the stairwell. I shoot the
+      underside of bridges, the back of a sign, the wiring in an old ceiling, a doorway propped up by a beam
+      someone clearly added later. None of it is pretty. What I'm looking at is the load path: where the weight
+      goes, what's actually carrying it, which piece is doing the work the facade takes credit for. Friends say
+      I'm exhausting to travel with. Fair.
+    </p>
+    <p lang="ko">
+      유명한 풍경 앞에 세워두면 예의상 한 장 찍고는 계단 쪽으로 새요. 다리 밑, 간판 뒤, 오래된 천장의 배선,
+      누가 봐도 나중에 덧댄 보로 버티는 대문 같은 걸 찍어요. 하나도 안 예뻐요. 제가 보는 건 하중 경로예요.
+      무게가 어디로 가는지, 실제로 뭐가 그걸 받치는지, 파사드가 생색내는 일을 진짜로 하는 게 어느 부분인지요.
+      친구들은 저랑 여행 가면 피곤하대요. 맞는 말이에요.
+    </p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="idx">02</span><h2><span lang="en">I read code the same way</span><span lang="ko">코드도 똑같이 봐요</span></h2></div>
+    <p lang="en">
+      A demo is a facade. It shows you the view and asks you to trust that it holds up. I can't. I don't move on
+      until I know what's actually running under the screen, so I take the demo apart instead of believing it,
+      and dig down through the layers until I reach the piece doing the real work. A stack trace is just a load
+      path in text: it tells you where the weight went and which line was actually carrying it when things gave
+      way. Reading one is the same act as crouching under a bridge and following the force back to what holds.
+    </p>
+    <p lang="ko">
+      데모는 파사드예요. 풍경을 보여주고, 이게 잘 지탱된다고 믿어달라고 하죠. 저는 못 믿어요. 화면 밑에서
+      실제로 뭐가 도는지 알기 전엔 못 넘어가서, 데모를 믿는 대신 뜯어보고, 실제로 일하는 부분에 닿을 때까지
+      층을 파고들어요. 스택 트레이스는 글자로 된 하중 경로예요. 무게가 어디로 갔는지, 무너질 때 실제로 어느
+      줄이 그걸 받치고 있었는지 알려주거든요. 그걸 읽는 건 다리 밑에 쭈그려 앉아, 힘을 따라 무엇이 버티는지
+      되짚는 것과 같은 행동이에요.
+    </p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="idx">03</span><h2><span lang="en">Where it led</span><span lang="ko">그게 데려간 곳</span></h2></div>
+    <p lang="en">
+      I don't think this makes me unusual; plenty of engineers have it. But it's the one thread I can actually
+      trace through what I've built. The same "how does this hold up" question is why I own CLIR's backend, live
+      on the App Store, why I shipped Conever to Korea's ONE Store the year before, and why in eighteen months I
+      went from my first frontend page down through backend, realtime, AI agents, and infrastructure, always one
+      layer lower. I keep photographing stairwells for the same reason I keep opening stack traces: I want to
+      see the part that's holding, not the part that's posing.
+    </p>
+    <p lang="ko">
+      이게 저를 특별하게 만든다고 생각하진 않아요. 이런 성향을 가진 엔지니어는 많으니까요. 그런데 제가 만든
+      것들을 실제로 관통하는 하나의 줄기긴 해요. '이게 어떻게 지탱되지'라는 같은 질문이, App Store에 올라간
+      CLIR 백엔드를 맡은 이유고, 그 한 해 전 Conever를 한국 ONE Store에 낸 이유고, 18개월 동안 첫 프론트엔드
+      페이지에서 백엔드, 실시간, AI 에이전트, 인프라까지 늘 한 층씩 더 내려간 이유예요. 제가 계속 계단을
+      찍는 건 계속 스택 트레이스를 여는 것과 같은 이유예요. 폼 잡는 부분 말고, 실제로 버티는 부분을 보고
+      싶거든요.
+    </p>
+  </section>
+
+  <div class="foot reveal">
+    <p lang="en">
+      This one isn't a project writeup, just how I look at things. The projects it turned into are in the
+      <a href="/#work">work</a> section.
+    </p>
+    <p lang="ko">
+      이 글은 프로젝트 정리가 아니라, 제가 뭔가를 보는 방식이에요. 그게 실제로 만들어낸 프로젝트들은
+      <a href="/#work">대표 작업</a>에 있어요.
+    </p>
+    <p style="margin-top:12px">
+      <a href="/">poiurity.com</a> · <a href="mailto:iamlyg9667@gmail.com">iamlyg9667@gmail.com</a> ·
+      <a href="https://github.com/Poiurity" target="_blank" rel="noopener">github.com/Poiurity</a>
+    </p>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var TITLES = {
+    en: 'I photograph stairwells for the same reason I read stack traces · Yeonguk Lee',
+    ko: '계단을 찍는 이유가, 스택 트레이스를 읽는 이유와 같아요 · 이영욱'
+  };
+  function apply(l) {
+    document.documentElement.dataset.lang = l;
+    document.documentElement.lang = l;
+    document.title = TITLES[l] || TITLES.en;
+    document.querySelectorAll('[data-setlang]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.setlang === l));
+    });
+    try { localStorage.setItem('lang', l); } catch (e) {}
+  }
+  document.querySelectorAll('[data-setlang]').forEach(function (b) {
+    b.addEventListener('click', function () { apply(b.dataset.setlang); });
+  });
+  apply(document.documentElement.dataset.lang || 'en');
+
+  var nav = document.getElementById('topnav');
+  function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  if ('IntersectionObserver' in window) {
+    var ro = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    document.querySelectorAll('.reveal').forEach(function (el) { ro.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+  }
+})();
+</script>
+
+</body>
+</html>

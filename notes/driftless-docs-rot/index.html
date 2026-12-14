@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Docs rot the moment /init finishes · Yeonguk Lee</title>
+<meta name="description" content="An agentic IDE writes your context once and never looks again; ten PRs later npm is pnpm, Jest is Vitest, and the agent is confidently wrong. Driftless re-syncs that context on every change, and mostly decides to leave it alone.">
+<link rel="canonical" href="https://poiurity.com/notes/driftless-docs-rot/">
+<script>
+document.documentElement.classList.add('js');
+try {
+  var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang');
+  if (l === 'ko' || l === 'en') { document.documentElement.dataset.lang = l; document.documentElement.lang = l; }
+} catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<link href="/styles.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <div class="topnav-inner">
+    <a href="/" class="brand">Yeonguk Lee</a>
+    <nav class="nav-links" aria-label="Back">
+      <a href="/#writing">&larr; <span lang="en">Writing</span><span lang="ko">글 목록</span></a>
+    </nav>
+    <div class="topnav-right">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-setlang="en" aria-pressed="true">EN</button>
+        <button type="button" data-setlang="ko" aria-pressed="false">KO</button>
+      </div>
+      <a href="mailto:iamlyg9667@gmail.com" class="btn btn-primary btn-sm">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span lang="en">Email</span><span lang="ko">메일</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="report">
+
+  <header class="report-head reveal">
+    <div class="kicker"><span lang="en">Driftless · design note · 2026-07-18</span><span lang="ko">Driftless · 설계 노트 · 2026-07-18</span></div>
+    <h1>
+      <span lang="en">Docs rot<br>the moment /init finishes.</span>
+      <span lang="ko">문서는 /init이 끝나는<br>그 순간부터 낡아요.</span>
+    </h1>
+    <p class="lede" lang="en">
+      An agentic IDE leans on persisted context: an AGENTS.md, a set of rules, skill files it reads at the
+      start of every session. A command like <code>/init</code> writes them once, and then nobody, not you and
+      not the agent, ever goes back. Ten PRs later npm has become pnpm, Jest has become Vitest, and the agent is
+      still confidently suggesting the old stack. Driftless is a small tool I built to keep that context honest:
+      on every change it decides what actually moved, and patches the docs to match.
+    </p>
+    <p class="lede" lang="ko">
+      에이전트형 IDE는 저장된 컨텍스트에 기대요. AGENTS.md, 규칙 모음, 세션 시작마다 읽는 스킬 파일 같은 거요.
+      <code>/init</code> 같은 명령이 그걸 한 번 써두고 나면, 그다음엔 아무도, 저도 에이전트도 다시 안 봐요.
+      PR 열 개쯤 지나면 npm은 pnpm이 되고 Jest는 Vitest가 됐는데, 에이전트는 여전히 자신 있게 옛 스택을 제안해요.
+      Driftless는 그 컨텍스트를 정직하게 유지하려고 만든 작은 도구예요. 변경이 있을 때마다 실제로 뭐가
+      바뀌었는지 판단하고, 문서를 거기에 맞춰 고쳐요.
+    </p>
+  </header>
+
+  <section>
+    <div class="sec-head"><span class="idx">01</span><h2><span lang="en">Stale context is a bill, not a nuisance</span><span lang="ko">낡은 컨텍스트는 불편이 아니라 비용이에요</span></h2></div>
+    <p lang="en">
+      The persisted docs aren't decoration. The agent reads them first and trusts them, so a stale AGENTS.md is
+      a snapshot of the repo from the day someone ran <code>/init</code>, presented to the model as current
+      truth. When it says npm and the project is on pnpm, the agent burns tokens on the wrong setup and hands
+      you suggestions that don't apply. Nothing is broken, exactly. The docs just quietly describe a project
+      that no longer exists, and the confident wrongness is the expensive part.
+    </p>
+    <p lang="ko">
+      저장된 문서는 장식이 아니에요. 에이전트가 제일 먼저 읽고 믿는 거라, 낡은 AGENTS.md는 누군가
+      <code>/init</code>을 돌린 날의 저장소 스냅샷을 모델에게 현재의 진실인 척 건네는 거예요. 문서엔 npm이라고
+      적혀 있는데 프로젝트는 pnpm으로 갔다면, 에이전트는 틀린 설정에 토큰을 쓰고, 지금은 안 맞는 제안을 줘요.
+      딱히 뭐가 고장 난 건 아니에요. 문서가 조용히, 이제는 없는 프로젝트를 설명하고 있을 뿐이에요. 그리고 그
+      자신만만한 오답이 제일 비싼 부분이고요.
+    </p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="idx">02</span><h2><span lang="en">Most of the job is deciding to do nothing</span><span lang="ko">일의 대부분은 아무것도 안 하기로 정하는 거예요</span></h2></div>
+    <p lang="en">
+      So Driftless runs on every change through one command, <code>/sync</code>, and does three things in order.
+      First it classifies how much the change matters: a switch in package.json or a new test framework is HIGH,
+      a big directory reshuffle is MEDIUM, a CSS tweak or a typo is LOW. A LOW change stops right there, "no
+      update needed", because most changes have no business touching your context at all. If it does matter, it
+      routes: a package-manager change goes to AGENTS.md, a test-framework change to AGENTS.md and the
+      test-runner skill. Then it patches only those sections, bounded and validated, instead of regenerating the
+      whole file. The interesting part isn't the rewrite. It's the classifier that mostly answers "leave it
+      alone".
+    </p>
+    <p lang="ko">
+      그래서 Driftless는 변경이 있을 때마다 명령 하나, <code>/sync</code>로 세 가지를 순서대로 해요. 먼저 이
+      변경이 얼마나 중요한지 분류해요. package.json이 바뀌거나 테스트 프레임워크가 새로 들어오면 HIGH,
+      디렉터리를 크게 옮기면 MEDIUM, CSS를 살짝 고치거나 오타를 고치면 LOW요. LOW면 거기서 바로 멈춰요.
+      '업데이트 필요 없음'. 대부분의 변경은 애초에 컨텍스트를 건드릴 이유가 없거든요. 중요하면 라우팅해요.
+      패키지 매니저 변경은 AGENTS.md로, 테스트 프레임워크 변경은 AGENTS.md와 테스트 러너 스킬로요. 그다음
+      문서를 고쳐요. AGENTS.md 전체를 다시 만들지 않고, 수정이 필요한 섹션만 정해진 범위 안에서 문법까지
+      확인하며 바꿔요. 흥미로운 건 다시 쓰기가 아니에요. 대개 '그냥 두라'고 답하는 분류기예요.
+    </p>
+    <figure class="diagram" style="border:1px solid var(--border); border-radius:8px; background:var(--surface-1);">
+      <svg viewBox="0 0 720 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="On every change, /sync calls the significance classifier. LOW changes exit immediately with no update. Only HIGH and MEDIUM changes continue to the router, which picks the affected docs, and the updater, which applies a surgical patch to AGENTS.md.">
+        <defs>
+          <marker id="arrDR" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" style="fill:var(--diagram-line)"/>
+          </marker>
+        </defs>
+
+        <rect x="20" y="76" width="118" height="60" rx="8" style="fill:var(--diagram-node); stroke:var(--diagram-stroke)" stroke-width="1"/>
+        <text x="79" y="111" font-family="JetBrains Mono, monospace" font-size="12" style="fill:var(--text)" text-anchor="middle">/sync</text>
+
+        <rect x="160" y="76" width="118" height="60" rx="8" style="fill:var(--diagram-node); stroke:var(--accent)" stroke-width="1.4"/>
+        <text x="219" y="101" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" style="fill:var(--text)" text-anchor="middle">significance</text>
+        <text x="219" y="119" font-family="JetBrains Mono, monospace" font-size="9" style="fill:var(--text-3)" text-anchor="middle">HIGH · MED · LOW</text>
+
+        <rect x="300" y="76" width="118" height="60" rx="8" style="fill:var(--diagram-node); stroke:var(--diagram-stroke)" stroke-width="1"/>
+        <text x="359" y="101" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" style="fill:var(--text)" text-anchor="middle">router</text>
+        <text x="359" y="119" font-family="JetBrains Mono, monospace" font-size="9" style="fill:var(--text-3)" text-anchor="middle">which docs?</text>
+
+        <rect x="440" y="76" width="118" height="60" rx="8" style="fill:var(--diagram-node); stroke:var(--diagram-stroke)" stroke-width="1"/>
+        <text x="499" y="101" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" style="fill:var(--text)" text-anchor="middle">updater</text>
+        <text x="499" y="119" font-family="JetBrains Mono, monospace" font-size="9" style="fill:var(--text-3)" text-anchor="middle">surgical patch</text>
+
+        <rect x="580" y="76" width="118" height="60" rx="8" style="fill:var(--diagram-node); stroke:var(--accent)" stroke-width="1.4"/>
+        <text x="639" y="101" font-family="JetBrains Mono, monospace" font-size="10.5" style="fill:var(--text)" text-anchor="middle">AGENTS.md</text>
+        <text x="639" y="119" font-family="Inter, sans-serif" font-size="10" style="fill:var(--text-3)" text-anchor="middle">patched</text>
+
+        <path d="M 138 106 L 160 106" style="stroke:var(--diagram-line)" stroke-width="1.2" fill="none" marker-end="url(#arrDR)"/>
+        <text x="289" y="99" font-family="JetBrains Mono, monospace" font-size="8.5" style="fill:var(--text-3)" text-anchor="middle">HIGH · MED</text>
+        <path d="M 278 106 L 300 106" style="stroke:var(--diagram-line)" stroke-width="1.2" fill="none" marker-end="url(#arrDR)"/>
+        <path d="M 418 106 L 440 106" style="stroke:var(--diagram-line)" stroke-width="1.2" fill="none" marker-end="url(#arrDR)"/>
+        <path d="M 558 106 L 580 106" style="stroke:var(--diagram-line)" stroke-width="1.2" fill="none" marker-end="url(#arrDR)"/>
+
+        <path d="M 219 136 L 219 182" style="stroke:var(--diagram-line)" stroke-width="1.2" fill="none" marker-end="url(#arrDR)"/>
+        <text x="229" y="164" font-family="JetBrains Mono, monospace" font-size="9" style="fill:var(--accent)" text-anchor="start">LOW</text>
+        <rect x="160" y="182" width="118" height="42" rx="8" style="fill:var(--diagram-node); stroke:var(--diagram-stroke)" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="219" y="200" font-family="Inter, sans-serif" font-size="11" font-weight="600" style="fill:var(--text)" text-anchor="middle">no update</text>
+        <text x="219" y="215" font-family="JetBrains Mono, monospace" font-size="8.5" style="fill:var(--text-3)" text-anchor="middle">early exit</text>
+      </svg>
+      <figcaption>
+        <span lang="en">/sync runs on every change, but the classifier answers LOW for most of them and stops there. Only HIGH and MEDIUM changes reach the router and the surgical updater.</span>
+        <span lang="ko">/sync는 변경마다 돌지만, 분류기는 대부분을 LOW로 답하고 거기서 멈춰요. HIGH·MEDIUM만 라우터와 부분 수정 단계까지 가요.</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="idx">03</span><h2><span lang="en">The honest scope</span><span lang="ko">정직한 범위</span></h2></div>
+    <p lang="en">
+      This was a two-day build at an IBM Bob hackathon, solo, and I took part; there's no award to report. It
+      ships with three cached demo scenarios, npm to pnpm, Jest to Vitest, and a CSS-only change that correctly
+      does nothing, so what I can show is the shape of the pipeline and the early-exit discipline, not a number
+      from a real team's repo over months. But the idea is small and I stand behind it: persisted agent context
+      is a liability the moment it's written, and the useful tool isn't the one that rewrites it, it's the one
+      that knows when not to.
+    </p>
+    <p lang="ko">
+      이건 IBM Bob 해커톤에서 이틀간, 혼자 만든 거고, 저는 참가했어요. 보고할 수상은 없어요. 캐시된 데모
+      시나리오 세 개가 함께 들어 있어요. npm에서 pnpm, Jest에서 Vitest, 그리고 아무것도 안 하는 게 맞는 CSS
+      전용 변경이에요. 그래서 제가 보여줄 수 있는 건 파이프라인의 모양과 조기 종료 판단이지, 실제 팀 저장소를
+      몇 달 돌린 수치가 아니에요. 그래도 핵심은 단순하고, 저는 이 생각을 믿어요. 저장된 에이전트 컨텍스트는
+      쓰이는 순간부터 부채고, 쓸모 있는 도구는 그걸 다시 써주는 도구가 아니라 언제 안 건드릴지 아는 도구예요.
+    </p>
+  </section>
+
+  <div class="foot reveal">
+    <p lang="en">
+      Driftless was built solo at an IBM Bob hackathon, entirely out of the agent's own Skills and Slash
+      Commands. The repo is public:
+      <a href="https://github.com/Poiurity/driftless-demo" target="_blank" rel="noopener">github.com/Poiurity/driftless-demo</a>.
+      The pipeline diagram and figures are on the <a href="/#p-driftless">project card</a>.
+    </p>
+    <p lang="ko">
+      Driftless는 IBM Bob 해커톤에서 혼자, 에이전트가 원래 가진 Skills와 Slash Command만으로 만들었어요.
+      저장소는 공개예요:
+      <a href="https://github.com/Poiurity/driftless-demo" target="_blank" rel="noopener">github.com/Poiurity/driftless-demo</a>.
+      파이프라인 다이어그램과 그림은 <a href="/#p-driftless">프로젝트 카드</a>에 있어요.
+    </p>
+    <p style="margin-top:12px">
+      <a href="/">poiurity.com</a> · <a href="mailto:iamlyg9667@gmail.com">iamlyg9667@gmail.com</a> ·
+      <a href="https://github.com/Poiurity" target="_blank" rel="noopener">github.com/Poiurity</a>
+    </p>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var TITLES = {
+    en: 'Docs rot the moment /init finishes · Yeonguk Lee',
+    ko: '문서는 /init이 끝나는 순간부터 낡아요 · 이영욱'
+  };
+  function apply(l) {
+    document.documentElement.dataset.lang = l;
+    document.documentElement.lang = l;
+    document.title = TITLES[l] || TITLES.en;
+    document.querySelectorAll('[data-setlang]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.setlang === l));
+    });
+    try { localStorage.setItem('lang', l); } catch (e) {}
+  }
+  document.querySelectorAll('[data-setlang]').forEach(function (b) {
+    b.addEventListener('click', function () { apply(b.dataset.setlang); });
+  });
+  apply(document.documentElement.dataset.lang || 'en');
+
+  var nav = document.getElementById('topnav');
+  function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  if ('IntersectionObserver' in window) {
+    var ro = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    document.querySelectorAll('.reveal').forEach(function (el) { ro.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+  }
+})();
+</script>
+
+</body>
+</html>

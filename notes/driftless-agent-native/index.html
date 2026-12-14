@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I built the tool out of the agent's own parts · Yeonguk Lee</title>
+<meta name="description" content="Driftless keeps an AI coding agent's context in sync with no server, no webhook, no external anything. It's made entirely of the agent's own extension points, a slash command and three skills, markdown files that live in the repo. The constraint was the design.">
+<link rel="canonical" href="https://poiurity.com/notes/driftless-agent-native/">
+<script>
+document.documentElement.classList.add('js');
+try {
+  var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang');
+  if (l === 'ko' || l === 'en') { document.documentElement.dataset.lang = l; document.documentElement.lang = l; }
+} catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<link href="/styles.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="topnav" id="topnav">
+  <div class="topnav-inner">
+    <a href="/" class="brand">Yeonguk Lee</a>
+    <nav class="nav-links" aria-label="Back">
+      <a href="/#writing">&larr; <span lang="en">Writing</span><span lang="ko">글 목록</span></a>
+    </nav>
+    <div class="topnav-right">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-setlang="en" aria-pressed="true">EN</button>
+        <button type="button" data-setlang="ko" aria-pressed="false">KO</button>
+      </div>
+      <a href="mailto:iamlyg9667@gmail.com" class="btn btn-primary btn-sm">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span lang="en">Email</span><span lang="ko">메일</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="report">
+
+  <header class="report-head reveal">
+    <div class="kicker"><span lang="en">Driftless · build note · 2026-07-18</span><span lang="ko">Driftless · 빌드 노트 · 2026-07-18</span></div>
+    <h1>
+      <span lang="en">I built the tool<br>out of the agent's own parts.</span>
+      <span lang="ko">그 도구를,<br>에이전트가 원래 가진 기능만으로 만들었어요.</span>
+    </h1>
+    <p class="lede" lang="en">
+      Driftless keeps an AI coding agent's context in sync with the code, and it has no server, no webhook, no
+      external anything. It's built entirely out of the agent's own extension points: a slash command and three
+      skills, all just markdown files that live in the repo. I gave myself that constraint on purpose at the
+      hackathon, and it turned out to be <strong>the design</strong>, not a limitation.
+    </p>
+    <p class="lede" lang="ko">
+      Driftless는 AI 코딩 에이전트의 컨텍스트를 코드에 맞춰 유지하는 도구인데, 서버도 웹훅도 외부 서비스도
+      없어요. 전부 에이전트가 원래 가진 확장점만으로 만들었어요. 슬래시 명령 하나와 스킬 세 개, 전부 저장소
+      안에 있는 마크다운 파일이에요. 해커톤에서 이 제약을 일부러 걸었는데, 결과적으로 그게 한계가 아니라
+      <strong>설계</strong>였어요.
+    </p>
+  </header>
+
+  <section>
+    <div class="sec-head"><span class="idx">01</span><h2><span lang="en">The obvious build is a server you have to babysit</span><span lang="ko">뻔한 방법은 돌봐야 하는 서버예요</span></h2></div>
+    <p lang="en">
+      The obvious way to keep docs in sync is infrastructure. You wire a webhook to every pull request, stand up
+      a server that receives it, run a model call, write the result back. It works, and it's the wrong shape for
+      this. That's secrets to manage, a service to deploy and keep alive, a moving part that lives outside the
+      thing it's supposed to help. For a tool that belongs inside your editor, next to the code, none of that
+      should have to exist.
+    </p>
+    <p lang="ko">
+      문서를 코드와 맞춰두는 뻔한 방법은 인프라예요. 풀 리퀘스트마다 웹훅을 걸고, 그걸 받는 서버를 세우고,
+      모델을 호출하고, 결과를 다시 써넣죠. 되긴 돼요. 그런데 이 일엔 맞지 않는 방식이에요. 관리할 시크릿이
+      생기고, 배포하고 유지해야 할 서비스가 생기고, 정작 도와야 할 코드 밖에 따로 관리할 요소가 하나 더
+      생겨요. 에디터 안에, 코드 옆에 있어야 할 도구라면, 그런 게 하나도 없어도 돼야 해요.
+    </p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="idx">02</span><h2><span lang="en">Two extension points, and nothing else</span><span lang="ko">확장점 두 개, 그게 전부</span></h2></div>
+    <p lang="en">
+      Bob gives you two extension points. A skill is a <code>SKILL.md</code> file with a name, a description, and
+      a contract for what goes in and what comes out. A slash command is a command file you invoke by name. So
+      Driftless is exactly that and nothing else: a <code>/sync</code> command that acts as the controller, and
+      three skills it calls in order, each with a strict input and output, JSON in, markdown out. There's no
+      orchestrator process sitting behind it; the slash command is the orchestration. Every piece is a markdown
+      file under <code>.bob/</code> in the repo, so the whole tool is versioned with the code it maintains and
+      reviewable in a pull request.
+    </p>
+    <p lang="ko">
+      Bob은 확장점 두 개를 줘요. 스킬은 이름, 설명, 그리고 뭐가 들어가고 뭐가 나오는지에 대한 계약을 담은
+      <code>SKILL.md</code> 파일이에요. 슬래시 명령은 이름으로 부르는 명령 파일이고요. 그래서 Driftless는 딱
+      그것뿐이에요. 컨트롤러 역할을 하는 <code>/sync</code> 명령 하나와, 그 명령이 순서대로 호출하는 스킬 세 개.
+      스킬마다 입력과 출력이 엄격해요. JSON이 들어가고 마크다운이 나와요. 뒤에 오케스트레이터 프로세스 같은
+      건 없어요. 슬래시 명령이 곧 오케스트레이션이에요. 모든 조각이 저장소 <code>.bob/</code> 아래 마크다운
+      파일이라, 도구 전체가 자기가 관리하는 코드와 같이 버전 관리되고 PR에서 리뷰돼요.
+    </p>
+    <p lang="en">
+      And I built those skills using Bob itself, which is the part I still find funny: the tool that keeps the
+      agent's memory honest was written by the agent, one skill at a time, in the same editor it plugs into.
+    </p>
+    <p lang="ko">
+      그리고 저는 그 스킬들을 Bob으로 만들었어요. 아직도 좀 웃긴 부분인데, 에이전트의 기억을 최신 상태로
+      유지하는 도구를, 에이전트가 스킬 하나씩, 그 도구가 실제로 돌아가는 바로 그 에디터 안에서 썼어요.
+    </p>
+    <figure class="diagram" style="border:1px solid var(--border); border-radius:8px; background:var(--surface-1);">
+      <svg viewBox="0 0 720 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The whole tool is four markdown files under .bob/ inside the repo: commands/sync.md as the controller, and three skill files that classify, route, and update. No server, no webhook.">
+        <rect x="24" y="24" width="672" height="188" rx="8" fill="none" style="stroke:var(--border-strong)" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="40" y="45" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.06em" style="fill:var(--text-3)" text-anchor="start">YOUR REPO &#183; no server, no webhook</text>
+
+        <text x="60" y="76" font-family="JetBrains Mono, monospace" font-size="11" style="fill:var(--text-2)" text-anchor="start">.bob/</text>
+        <path d="M 68 84 L 68 178" style="stroke:var(--diagram-line)" stroke-width="1" fill="none"/>
+
+        <path d="M 68 102 L 88 102" style="stroke:var(--diagram-line)" stroke-width="1" fill="none"/>
+        <text x="96" y="106" font-family="JetBrains Mono, monospace" font-size="10" style="fill:var(--text)" text-anchor="start">commands/sync.md</text>
+        <rect x="470" y="92" width="164" height="22" rx="6" style="fill:var(--diagram-node); stroke:var(--accent)" stroke-width="1.2"/>
+        <text x="552" y="107" font-family="JetBrains Mono, monospace" font-size="9" style="fill:var(--accent)" text-anchor="middle">controller (/sync)</text>
+
+        <path d="M 68 130 L 88 130" style="stroke:var(--diagram-line)" stroke-width="1" fill="none"/>
+        <text x="96" y="134" font-family="JetBrains Mono, monospace" font-size="10" style="fill:var(--text)" text-anchor="start">skills/driftless-significance/SKILL.md</text>
+        <rect x="470" y="120" width="164" height="22" rx="6" style="fill:var(--diagram-node); stroke:var(--diagram-stroke)" stroke-width="1"/>
+        <text x="552" y="135" font-family="JetBrains Mono, monospace" font-size="9" style="fill:var(--text-3)" text-anchor="middle">1 &#183; classify</text>
+
+        <path d="M 68 158 L 88 158" style="stroke:var(--diagram-line)" stroke-width="1" fill="none"/>
+        <text x="96" y="162" font-family="JetBrains Mono, monospace" font-size="10" style="fill:var(--text)" text-anchor="start">skills/driftless-router/SKILL.md</text>
+        <rect x="470" y="148" width="164" height="22" rx="6" style="fill:var(--diagram-node); stroke:var(--diagram-stroke)" stroke-width="1"/>
+        <text x="552" y="163" font-family="JetBrains Mono, monospace" font-size="9" style="fill:var(--text-3)" text-anchor="middle">2 &#183; route</text>
+
+        <path d="M 68 186 L 88 186" style="stroke:var(--diagram-line)" stroke-width="1" fill="none"/>
+        <text x="96" y="190" font-family="JetBrains Mono, monospace" font-size="10" style="fill:var(--text)" text-anchor="start">skills/driftless-updater/SKILL.md</text>
+        <rect x="470" y="176" width="164" height="22" rx="6" style="fill:var(--diagram-node); stroke:var(--diagram-stroke)" stroke-width="1"/>
+        <text x="552" y="191" font-family="JetBrains Mono, monospace" font-size="9" style="fill:var(--text-3)" text-anchor="middle">3 &#183; update</text>
+      </svg>
+      <figcaption>
+        <span lang="en">No server, no webhook. The whole tool is four markdown files under .bob/ in the repo: one /sync command and three skills, versioned with the code they maintain.</span>
+        <span lang="ko">서버도 웹훅도 없어요. 도구 전체가 저장소 .bob/ 아래 마크다운 파일 네 개예요. /sync 명령 하나와 스킬 세 개, 자기가 관리하는 코드와 같이 버전 관리돼요.</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="idx">03</span><h2><span lang="en">The honest scope</span><span lang="ko">정직한 범위</span></h2></div>
+    <p lang="en">
+      This was a hackathon (IBM Bob Dev Day, solo, no award), so the constraint has real edges. Driftless runs
+      when you invoke <code>/sync</code>, not as a background service, and I haven't proven it on a large repo
+      over time. But the lesson is the part I'd keep: when the platform already hands you extension points, the
+      most durable tool is usually the one made of them, versioned with your code and readable in a diff, not the
+      one bolted on beside it with its own server to babysit.
+    </p>
+    <p lang="ko">
+      이건 해커톤이고(IBM Bob Dev Day, 솔로, 수상 없음), 그래서 이 제약엔 분명한 한계가 있어요. Driftless는
+      <code>/sync</code>를 부를 때 돌지, 백그라운드 서비스로 도는 게 아니에요. 큰 저장소에서 오래 돌려 증명한
+      것도 아니고요. 그래도 제가 남기고 싶은 건 이 교훈이에요. 플랫폼이 이미 확장점을 제공한다면, 가장 오래가는
+      도구는 대개 그걸로 만든 도구예요. 코드와 같이 버전 관리되고, diff만 봐도 이해할 수 있는 도구요. 옆에 따로
+      붙여서 자기 서버를 돌봐야 하는 도구 말고요.
+    </p>
+  </section>
+
+  <div class="foot reveal">
+    <p lang="en">
+      Driftless keeps an AI coding agent's context in sync, built solo at an IBM Bob hackathon out of Skills and
+      Slash Commands only. The repo is public:
+      <a href="https://github.com/Poiurity/driftless-demo" target="_blank" rel="noopener">github.com/Poiurity/driftless-demo</a>.
+      The pipeline diagram and figures are on the <a href="/#p-driftless">project card</a>.
+    </p>
+    <p lang="ko">
+      Driftless는 AI 코딩 에이전트의 컨텍스트를 맞춰주는 도구예요. IBM Bob 해커톤에서 혼자, Skills와 Slash
+      Command만으로 만들었어요. 저장소는 공개예요:
+      <a href="https://github.com/Poiurity/driftless-demo" target="_blank" rel="noopener">github.com/Poiurity/driftless-demo</a>.
+      파이프라인 다이어그램과 그림은 <a href="/#p-driftless">프로젝트 카드</a>에 있어요.
+    </p>
+    <p style="margin-top:12px">
+      <a href="/">poiurity.com</a> · <a href="mailto:iamlyg9667@gmail.com">iamlyg9667@gmail.com</a> ·
+      <a href="https://github.com/Poiurity" target="_blank" rel="noopener">github.com/Poiurity</a>
+    </p>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var TITLES = {
+    en: "I built the tool out of the agent's own parts · Yeonguk Lee",
+    ko: '그 도구를, 에이전트가 원래 가진 기능만으로 만들었어요 · 이영욱'
+  };
+  function apply(l) {
+    document.documentElement.dataset.lang = l;
+    document.documentElement.lang = l;
+    document.title = TITLES[l] || TITLES.en;
+    document.querySelectorAll('[data-setlang]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.setlang === l));
+    });
+    try { localStorage.setItem('lang', l); } catch (e) {}
+  }
+  document.querySelectorAll('[data-setlang]').forEach(function (b) {
+    b.addEventListener('click', function () { apply(b.dataset.setlang); });
+  });
+  apply(document.documentElement.dataset.lang || 'en');
+
+  var nav = document.getElementById('topnav');
+  function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  if ('IntersectionObserver' in window) {
+    var ro = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    document.querySelectorAll('.reveal').forEach(function (el) { ro.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+  }
+})();
+</script>
+
+</body>
+</html>
